@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONO-MIND // Kvanto-Biometrik AI Laboratoriyasi v9.4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #07080A;
+            --panel-bg: rgba(13, 16, 21, 0.88);
+            --amber-core: #FFB000;
+            --amber-dim: rgba(255, 176, 0, 0.22);
+            --phosphor-green: #00FF66;
+            --phosphor-dim: rgba(0, 255, 102, 0.18);
+            --crimson-alert: #FF3B5C;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 176, 0, 0.4) rgba(7, 8, 10, 0.8);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(7, 8, 10, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--amber-core);
+            border-radius: 4px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-obsidian);
+            color: #E6E8EC;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                linear-gradient(rgba(255, 176, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 176, 0, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Subtle CRT Scanline & Vignette Overlay */
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.24) 50%
+            );
+            background-size: 100% 4px;
+            box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Industrial Chamfered & Beveled Cyber Frames */
+        .chrono-panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 176, 0, 0.28);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(255, 176, 0, 0.03);
+            position: relative;
+        }
+
+        .chrono-panel::before,
+        .chrono-panel::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: var(--amber-core);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .chrono-panel::before {
+            top: -1px;
+            left: -1px;
+            border-width: 2px 0 0 2px;
+        }
+        .chrono-panel::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 2px 2px 0;
+        }
+
+        /* Circular SVG Telemetry Gauges */
+        .gauge-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 6;
+        }
+        .gauge-fill-amber {
+            fill: none;
+            stroke: var(--amber-core);
+            stroke-width: 6;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 6px rgba(255, 176, 0, 0.65));
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .gauge-fill-green {
+            fill: none;
+            stroke: var(--phosphor-green);
+            stroke-width: 6;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 6px rgba(0, 255, 102, 0.65));
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Persona Buttons */
+        .persona-card {
+            border: 1px solid rgba(255, 176, 0, 0.2);
+            background: rgba(10, 12, 16, 0.75);
+            transition: all 0.22s ease;
+        }
+        .persona-card:hover {
+            border-color: rgba(255, 176, 0, 0.6);
+            background: rgba(255, 176, 0, 0.07);
+        }
+        .persona-card.active {
+            border-color: var(--phosphor-green);
+            background: linear-gradient(135deg, rgba(0, 255, 102, 0.14), rgba(255, 176, 0, 0.1));
+            box-shadow: 0 0 18px rgba(0, 255, 102, 0.18);
+        }
+
+        /* Terminal Intelligence Cards */
+        @keyframes cardScanIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .terminal-entry {
+            animation: cardScanIn 0.3s ease-out forwards;
+        }
+
+        .code-slab {
+            background: #040507;
+            border: 1px solid rgba(0, 255, 102, 0.32);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .code-slab-bar {
+            background: rgba(0, 255, 102, 0.1);
+            border-bottom: 1px solid rgba(0, 255, 102, 0.25);
+            padding: 5px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+        .code-slab pre {
+            margin: 0;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #7CFFB2;
+            overflow-x: auto;
+        }
+
+        /* Status LED Blink */
+        @keyframes ledBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+        .led-pulse {
+            animation: ledBlink 1.2s infinite;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-400/30 selection:text-amber-200">
+
+    <!-- Subtle CRT Scanline Layer -->
+    <div class="crt-overlay"></div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-5 py-3 sm:py-4 min-h-screen flex flex-col gap-3.5">
+
+        <!-- Top Biometric Telemetry Bar -->
+        <header class="chrono-panel rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(255,176,0,0.25)]">
+                    <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 3"/>
+                        <path d="M3.5 9h2M18.5 9h2M3.5 15h2M18.5 15h2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-xl tracking-wider text-amber-400">
+                            CHRONO-MIND
+                        </h1>
+                        <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-400/40 font-semibold">
+                            v9.4 BIO-OS
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-mono-tech text-slate-400 hidden sm:block">
+                        Kvanto-Biometrik AI Laboratoriyasi • Toshkent Sektori
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Biometric Strip -->
+            <div class="hidden xl:flex items-center gap-5 font-mono-tech text-xs bg-black/50 px-4 py-1.5 rounded-lg border border-amber-500/20">
+                <div class="flex items-center gap-2">
+                    <span id="top-led" class="w-2.5 h-2.5 rounded-full bg-emerald-400 led-pulse"></span>
+                    <span id="top-status-text" class="text-emerald-400">TIZIM: ONLAYN</span>
+                </div>
+                <span class="text-slate-600">|</span>
+                <div>CHASTOTA: <span id="top-freq" class="text-amber-300">432.0 Hz</span></div>
+                <span class="text-slate-600">|</span>
+                <div>VAQT: <span id="chrono-clock" class="text-amber-400 font-bold">00:00:00</span></div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="audio-toggle-btn" onclick="toggleSoundFX()"
+                    class="px-2.5 py-1.5 rounded-lg bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 text-amber-300 font-mono-tech text-xs flex items-center gap-1.5 transition">
+                    <span id="audio-icon">🔊</span>
+                    <span class="hidden md:inline" id="audio-label">Rele: Yoqiq</span>
+                </button>
+
+                <button onclick="openApiModal()"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-400/40 text-emerald-300 font-mono-tech text-xs flex items-center gap-1.5 transition">
+                    <span>🔑</span>
+                    <span>API Kalit</span>
+                    <span id="api-led" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+
+                <button onclick="exportTerminalLog()" title="Jurnalni yuklab olish"
+                    class="px-2.5 py-1.5 rounded-lg bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 text-slate-200 font-mono-tech text-xs transition">
+                    📥 <span class="hidden sm:inline">Eksport</span>
+                </button>
+
+                <button onclick="clearTerminal()" title="Terminalni tozalash"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-950/35 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 font-mono-tech text-xs transition">
+                    ✖ <span class="hidden sm:inline">Tozalash</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Split-Screen Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1">
+
+            <!-- LEFT PANEL: Kvant Rezonans & Telemetriya HUD -->
+            <aside class="lg:col-span-4 flex flex-col gap-3.5">
+
+                <!-- 1. Real-time Oscilloscope Waveform & Circular Gauges -->
+                <div class="chrono-panel rounded-xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
+                        <span class="font-display font-bold text-xs tracking-widest text-amber-400 uppercase">
+                            ⚡ Kvant Rezonans & Telemetriya
+                        </span>
+                        <span id="engine-mode-tag" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            AVTONOM YADRO
+                        </span>
+                    </div>
+
+                    <!-- Live Quantum Oscilloscope Canvas -->
+                    <div class="relative rounded-lg bg-[#030406] border border-emerald-500/35 p-1.5 overflow-hidden">
+                        <div class="flex justify-between items-center px-2 py-0.5 text-[10px] font-mono-tech text-emerald-400/80">
+                            <span>OSILLOGRAF // CH-01</span>
+                            <span id="wave-mode-label">KUTISH REJIMI</span>
+                        </div>
+                        <canvas id="oscilloscope-canvas" class="w-full h-24 block rounded"></canvas>
+                    </div>
+
+                    <!-- 3 Circular Biometric & Quantum Gauges -->
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <!-- Gauge 1: Mantiqiy Aniqlik -->
+                        <div class="bg-black/55 border border-amber-500/20 rounded-lg p-2 flex flex-col items-center">
+                            <div class="relative w-16 h-16 flex items-center justify-center">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 72 72">
+                                    <circle cx="36" cy="36" r="28" class="gauge-track"/>
+                                    <circle id="gauge-accuracy" cx="36" cy="36" r="28" class="gauge-fill-green" stroke-dasharray="175.9" stroke-dashoffset="10"/>
+                                </svg>
+                                <span id="val-accuracy" class="absolute font-mono-tech text-xs font-bold text-emerald-300">94%</span>
+                            </div>
+                            <span class="text-[10px] font-mono-tech text-slate-400 text-center mt-1">Mantiqiy Aniqlik</span>
+                        </div>
+
+                        <!-- Gauge 2: Kvant Entropiya -->
+                        <div class="bg-black/55 border border-amber-500/20 rounded-lg p-2 flex flex-col items-center">
+                            <div class="relative w-16 h-16 flex items-center justify-center">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 72 72">
+                                    <circle cx="36" cy="36" r="28" class="gauge-track"/>
+                                    <circle id="gauge-entropy" cx="36" cy="36" r="28" class="gauge-fill-amber" stroke-dasharray="175.9" stroke-dashoffset="115"/>
+                                </svg>
+                                <span id="val-entropy" class="absolute font-mono-tech text-xs font-bold text-amber-300">34%</span>
+                            </div>
+                            <span class="text-[10px] font-mono-tech text-slate-400 text-center mt-1">Kvant Entropiya</span>
+                        </div>
+
+                        <!-- Gauge 3: Neyro-Rezonans -->
+                        <div class="bg-black/55 border border-amber-500/20 rounded-lg p-2 flex flex-col items-center">
+                            <div class="relative w-16 h-16 flex items-center justify-center">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 72 72">
+                                    <circle cx="36" cy="36" r="28" class="gauge-track"/>
+                                    <circle id="gauge-resonance" cx="36" cy="36" r="28" class="gauge-fill-green" stroke-dasharray="175.9" stroke-dashoffset="32"/>
+                                </svg>
+                                <span id="val-resonance" class="absolute font-mono-tech text-xs font-bold text-emerald-300">82%</span>
+                            </div>
+                            <span class="text-[10px] font-mono-tech text-slate-400 text-center mt-1">Neyro-Rezonans</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. AI Persona Switcher -->
+                <div class="chrono-panel rounded-xl p-4 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
+                        <span class="font-display font-bold text-xs tracking-widest text-amber-400 uppercase">
+                            🧬 Kognitiv Persona Moduli
+                        </span>
+                        <span id="active-persona-code" class="font-mono-tech text-[10px] text-emerald-400">MOD-01</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="switchPersona('physicist')" id="persona-physicist"
+                            class="persona-card active rounded-lg p-2.5 text-left">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-base">⚛️</span>
+                                <span class="font-mono-tech text-[9px] text-emerald-400">KVANT</span>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white">Kvant Fizik</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Ilmiy tahlil & Formula</div>
+                        </button>
+
+                        <button onclick="switchPersona('timetraveler')" id="persona-timetraveler"
+                            class="persona-card rounded-lg p-2.5 text-left">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-base">⏳</span>
+                                <span class="font-mono-tech text-[9px] text-amber-400">XRONO</span>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white">Vaqt Sayohatchisi</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Tarix & Kelajak</div>
+                        </button>
+
+                        <button onclick="switchPersona('architect')" id="persona-architect"
+                            class="persona-card rounded-lg p-2.5 text-left">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-base">💻</span>
+                                <span class="font-mono-tech text-[9px] text-emerald-400">KOD</span>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white">Dasturchi Arxitektor</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Algoritm & Veb-tizim</div>
+                        </button>
+
+                        <button onclick="switchPersona('strategist')" id="persona-strategist"
+                            class="persona-card rounded-lg p-2.5 text-left">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-base">♟️</span>
+                                <span class="font-mono-tech text-[9px] text-amber-400">STRATEG</span>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white">Strategik Tahlilchi</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Biznes & Yechimlar</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. System Memory Bank (Saved Bookmarks / Prompts) -->
+                <div class="chrono-panel rounded-xl p-4 flex-1 flex flex-col min-h-[160px]">
+                    <div class="flex items-center justify-between border-b border-amber-500/20 pb-2 mb-2">
+                        <span class="font-display font-bold text-xs tracking-widest text-amber-400 uppercase">
+                            💾 Tizim Xotira Banki
+                        </span>
+                        <span id="memory-count" class="font-mono-tech text-[10px] text-slate-400">0 saqlangan</span>
+                    </div>
+                    <div id="memory-bank-list" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1">
+                        <!-- Saved items appear here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT PANEL: Teletayp & Kvant Dialog Terminali -->
+            <main class="lg:col-span-8 chrono-panel rounded-xl flex flex-col h-[75vh] lg:h-[84vh] overflow-hidden">
+
+                <!-- Terminal Header Bar -->
+                <div class="px-4 py-2.5 border-b border-amber-500/25 bg-black/60 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span class="font-display font-bold text-xs sm:text-sm tracking-wider text-slate-100 uppercase">
+                            Teletayp & Kvant Dialog Terminali
+                        </span>
+                    </div>
+
+                    <!-- Interactive Quick-Action Command Chips -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto max-w-full">
+                        <button onclick="insertSlashCommand('/kod ')"
+                            class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 transition shrink-0">
+                            /kod
+                        </button>
+                        <button onclick="insertSlashCommand('/tahlil ')"
+                            class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 transition shrink-0">
+                            /tahlil
+                        </button>
+                        <button onclick="insertSlashCommand('/goya ')"
+                            class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 transition shrink-0">
+                            /goya
+                        </button>
+                        <button onclick="insertSlashCommand('/hisob ')"
+                            class="font-mono-tech text-[11px] px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 transition shrink-0">
+                            /hisob
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Terminal Feed -->
+                <div id="terminal-feed" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scroll-smooth">
+                    <!-- Intelligence cards injected here -->
+                </div>
+
+                <!-- Terminal Command Input Deck -->
+                <div class="p-3 sm:p-4 border-t border-amber-500/25 bg-black/75">
+                    <!-- Quick Preset Suggestions -->
+                    <div class="flex items-center gap-2 overflow-x-auto mb-2.5 pb-1">
+                        <button onclick="runPreset('/kod Interaktiv kiber-radar animatsiyasi uchun HTML/JS kod yarat')"
+                            class="shrink-0 text-[11px] font-mono-tech px-2.5 py-1 rounded bg-slate-900 hover:bg-emerald-950/60 border border-slate-700 hover:border-emerald-400/50 text-emerald-300 transition">
+                            ⚡ /kod Kiber-Radar
+                        </button>
+                        <button onclick="runPreset('/hisob (4096 * 12) + (750 / 5) - 128')"
+                            class="shrink-0 text-[11px] font-mono-tech px-2.5 py-1 rounded bg-slate-900 hover:bg-amber-950/60 border border-slate-700 hover:border-amber-400/50 text-amber-300 transition">
+                            🧮 /hisob Kvant Tenglama
+                        </button>
+                        <button onclick="runPreset('/goya O\'zbekistonda kelajak shaharlari uchun 3 ta innovatsion loyiha')"
+                            class="shrink-0 text-[11px] font-mono-tech px-2.5 py-1 rounded bg-slate-900 hover:bg-emerald-950/60 border border-slate-700 hover:border-emerald-400/50 text-emerald-300 transition">
+                            💡 /goya Kelajak Shahri
+                        </button>
+                        <button onclick="runPreset('/tahlil Kvant kompyuterlarning kriptografiyaga ta\'siri')"
+                            class="shrink-0 text-[11px] font-mono-tech px-2.5 py-1 rounded bg-slate-900 hover:bg-amber-950/60 border border-slate-700 hover:border-amber-400/50 text-amber-300 transition">
+                            🔬 /tahlil Kvant Kriptografiya
+                        </button>
+                    </div>
+
+                    <!-- Input Row -->
+                    <div class="flex items-end gap-2 bg-[#050608] border border-amber-500/40 focus-within:border-emerald-400 focus-within:shadow-[0_0_20px_rgba(0,255,102,0.16)] rounded-xl p-2 transition">
+                        <!-- Voice Input Button (uz-UZ / ru-RU / en-US) -->
+                        <button id="mic-trigger" onclick="startVoiceCapture()" title="Ovozli kiritish (O'zbek / Rus / Ingliz)"
+                            class="p-2.5 rounded-lg bg-slate-900 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-400 text-emerald-400 shrink-0 transition">
+                            🎙️
+                        </button>
+
+                        <span class="font-mono-tech text-amber-400 font-bold py-2 select-none hidden sm:inline">&gt;_</span>
+
+                        <textarea id="terminal-input" rows="1"
+                            placeholder="Buyruq yoki savol kiriting (/kod, /tahlil, /goya, /hisob)..."
+                            class="w-full bg-transparent text-slate-100 placeholder-slate-500 font-mono-tech text-xs sm:text-sm resize-none focus:outline-none py-2 max-h-32 leading-relaxed"></textarea>
+
+                        <button id="transmit-btn" onclick="submitTerminalInput()"
+                            class="px-4 py-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-emerald-500 hover:opacity-95 active:scale-95 text-black font-display font-bold text-xs sm:text-sm tracking-wider shadow-lg shadow-amber-500/20 shrink-0 transition">
+                            UZATISH ⚡
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Live HTML/JS Code Runner Modal -->
+    <div id="code-runner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="chrono-panel rounded-xl w-full max-w-3xl h-[76vh] flex flex-col overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-amber-500/30 bg-black flex items-center justify-between">
+                <span class="font-display font-bold text-xs tracking-wider text-emerald-400">
+                    ▶ JONLI KVANT KOD IJROCHISI (SANDBOX)
+                </span>
+                <button onclick="closeCodeRunner()" class="text-slate-400 hover:text-amber-400 font-mono-tech text-sm px-2">
+                    [YOPISH ✕]
+                </button>
+            </div>
+            <iframe id="sandbox-iframe" class="w-full flex-1 bg-white border-0"></iframe>
+        </div>
+    </div>
+
+    <!-- Optional Gemini API Key Modal -->
+    <div id="api-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="chrono-panel rounded-xl max-w-md w-full p-6 relative">
+            <button onclick="closeApiModal()" class="absolute top-4 right-4 text-slate-400 hover:text-amber-400 font-mono-tech">✕</button>
+            <h3 class="font-display font-bold text-base text-amber-400 mb-1">🔑 BULUTLI GEMINI API SOZLAMASI</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Tizim ichki avtonom o'zbekcha AI dvigatelida ham 100% ishlaydi. Agar jonli Google Gemini bulutli modelini ulamoqchi bo'lsangiz, API kalitingizni kiriting:
+            </p>
+            <input id="gemini-key-input" type="password" placeholder="AIzaSy..."
+                class="w-full px-3.5 py-2.5 rounded-lg bg-black border border-amber-500/40 focus:border-emerald-400 text-sm text-emerald-300 font-mono-tech focus:outline-none mb-4">
+            <div class="flex justify-end gap-2">
+                <button onclick="clearGeminiKey()" class="px-3 py-2 rounded-lg font-mono-tech text-xs text-rose-300 border border-rose-500/40 hover:bg-rose-950/40">
+                    O'chirish
+                </button>
+                <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-lg font-display font-bold text-xs text-black bg-gradient-to-r from-amber-400 to-emerald-400">
+                    SAQLASH
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Dock -->
+    <div id="toast-dock" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API — MECHANICAL RELAY CLICKS & QUANTUM CHIMES
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioContext = null;
+
+        function getAudioCtx() {
+            if (!soundEnabled) return null;
+            if (!audioContext) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioContext = new AC();
+            }
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            return audioContext;
+        }
+
+        function playRelayClick(freq = 780, dur = 0.045, vol = 0.035) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.45, ctx.currentTime + dur);
+            gain.gain.setValueAtTime(vol, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur);
+        }
+
+        function playQuantumChime() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            [440, 554.37, 659.25].forEach((f, idx) => {
+                setTimeout(() => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
+                }, idx * 65);
+            });
+        }
+
+        function toggleSoundFX() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('audio-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('audio-label').textContent = soundEnabled ? 'Rele: Yoqiq' : "Rele: O'chiq";
+            if (soundEnabled) playRelayClick(920, 0.06, 0.05);
+            showToast(soundEnabled ? 'Mexanik rele va kvant tovushlar yoqildi' : "Tovush effektlari o'chirildi");
+        }
+
+
+        /* ==========================================================================
+           2. LIVE QUANTUM OSCILLOSCOPE WAVEFORM CANVAS
+           ========================================================================== */
+        const oscCanvas = document.getElementById('oscilloscope-canvas');
+        const oCtx = oscCanvas.getContext('2d');
+        let waveState = 'idle'; // idle | typing | voice | processing
+        let waveAmplitude = 10;
+        let targetAmplitude = 10;
+        let wavePhase = 0;
+        let typingEnergy = 0;
+
+        function resizeOscilloscope() {
+            const rect = oscCanvas.getBoundingClientRect();
+            oscCanvas.width = rect.width * (window.devicePixelRatio || 1);
+            oscCanvas.height = rect.height * (window.devicePixelRatio || 1);
+        }
+
+        function drawOscilloscope() {
+            const w = oscCanvas.width;
+            const h = oscCanvas.height;
+            oCtx.clearRect(0, 0, w, h);
+
+            // Subtle oscilloscope grid
+            oCtx.strokeStyle = 'rgba(0, 255, 102, 0.1)';
+            oCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 24) {
+                oCtx.beginPath();
+                oCtx.moveTo(x, 0);
+                oCtx.lineTo(x, h);
+                oCtx.stroke();
+            }
+            oCtx.beginPath();
+            oCtx.moveTo(0, h / 2);
+            oCtx.lineTo(w, h / 2);
+            oCtx.stroke();
+
+            // Decay typing spike smoothly
+            typingEnergy = Math.max(0, typingEnergy - 0.85);
+
+            if (waveState === 'processing') {
+                targetAmplitude = h * 0.36;
+                wavePhase += 0.16;
+            } else if (waveState === 'voice') {
+                targetAmplitude = h * (0.22 + Math.random() * 0.2);
+                wavePhase += 0.14;
+            } else if (typingEnergy > 1) {
+                targetAmplitude = Math.min(h * 0.35, 10 + typingEnergy);
+                wavePhase += 0.11;
+            } else {
+                targetAmplitude = h * 0.11;
+                wavePhase += 0.04;
+            }
+
+            waveAmplitude += (targetAmplitude - waveAmplitude) * 0.15;
+
+            // Primary Phosphor Green Carrier Wave
+            oCtx.beginPath();
+            for (let x = 0; x <= w; x += 3) {
+                const norm = x / w;
+                const envelope = Math.sin(norm * Math.PI);
+                const y = (h / 2)
+                    + Math.sin(norm * 14 + wavePhase) * waveAmplitude * envelope
+                    + Math.cos(norm * 29 - wavePhase * 1.5) * (waveAmplitude * 0.35) * envelope;
+                if (x === 0) oCtx.moveTo(x, y);
+                else oCtx.lineTo(x, y);
+            }
+            oCtx.strokeStyle = waveState === 'processing' ? '#FFB000' : '#00FF66';
+            oCtx.lineWidth = 2.2;
+            oCtx.shadowBlur = 10;
+            oCtx.shadowColor = waveState === 'processing' ? '#FFB000' : '#00FF66';
+            oCtx.stroke();
+
+            // Secondary Amber Harmonic Wave
+            oCtx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+                const norm = x / w;
+                const envelope = Math.sin(norm * Math.PI);
+                const y = (h / 2) + Math.cos(norm * 9 - wavePhase * 0.8) * (waveAmplitude * 0.55) * envelope;
+                if (x === 0) oCtx.moveTo(x, y);
+                else oCtx.lineTo(x, y);
+            }
+            oCtx.strokeStyle = 'rgba(255, 176, 0, 0.55)';
+            oCtx.lineWidth = 1.3;
+            oCtx.shadowBlur = 0;
+            oCtx.stroke();
+
+            requestAnimationFrame(drawOscilloscope);
+        }
+
+        window.addEventListener('resize', resizeOscilloscope);
+        resizeOscilloscope();
+        drawOscilloscope();
+
+
+        /* ==========================================================================
+           3. TELEMETRY GAUGES, PERSONAS & SYSTEM MEMORY BANK
+           ========================================================================== */
+        const PERSONAS = {
+            physicist: {
+                code: 'MOD-01',
+                name: 'Kvant Fizik',
+                freq: '432.0 Hz',
+                prompt: "Sen CHRONO-MIND Kvant Fizik modulisan. O'zbek tilida ilmiy, aniq, mantiqiy va tushunarli tahlillar bilan javob ber.",
+                greeting: "CHRONO-MIND v9.4 tizimi ishga tushdi. Men **Kvant Fizik** modulidaman — ilmiy masalalar, texnologik tahlil, kod yozish yoki murakkab hisob-kitoblar uchun buyruq bering."
+            },
+            timetraveler: {
+                code: 'MOD-02',
+                name: 'Tarixchi Vaqt Sayohatchisi',
+                freq: '528.0 Hz',
+                prompt: "Sen CHRONO-MIND Tarixchi Vaqt Sayohatchisisan. O'zbek tilida tarixiy voqealar va kelajak ssenariylarini qiziqarli bog'lab javob ber.",
+                greeting: "Xrono-kanal ochildi! Men **Tarixchi Vaqt Sayohatchisi** sifatida o'tmish sivilizatsiyalari saboqlaridan tortib 2100-yil texnologik kelajagigacha bo'lgan savollaringizga javob beraman."
+            },
+            architect: {
+                code: 'MOD-03',
+                name: 'Dasturchi Arxitektor',
+                freq: '639.0 Hz',
+                prompt: "Sen CHRONO-MIND Dasturchi Arxitektorisan. O'zbek tilida tushuntir va to'liq ishlaydigan HTML/JS yoki Python kodlarini taqdim et.",
+                greeting: "Kompilyator tayyor! Men **Dasturchi Arxitektor** rejimida faolman. `/kod` buyrug'i orqali istalgan algoritm, veb-ilova yoki skriptni yozib, jonli oynada sinab ko'rishingiz mumkin."
+            },
+            strategist: {
+                code: 'MOD-04',
+                name: 'Strategik Tahlilchi',
+                freq: '741.0 Hz',
+                prompt: "Sen CHRONO-MIND Strategik Tahlilchisisan. O'zbek tilida biznes, startap va shaxsiy rivojlanish bo'yicha aniq rejalar tuz.",
+                greeting: "Strategik shtab aloqada. Men **Strategik Tahlilchi** sifatida har qanday murakkab vazifani aniq bosqichlar, xatarlar tahlili va amaliy yechimlarga ajratib beraman."
+            }
+        };
+
+        let activePersona = 'physicist';
+        let geminiApiKey = localStorage.getItem('chrono_mind_api_key') || '';
+        let memoryBank = JSON.parse(localStorage.getItem('chrono_mind_memory_bank') || '[]');
+        let sessionLog = [];
+        let isProcessing = false;
+
+        function updateGauges(accuracy, entropy, resonance) {
+            const circumference = 175.9;
+            document.getElementById('gauge-accuracy').style.strokeDashoffset = circumference - (accuracy / 100) * circumference;
+            document.getElementById('val-accuracy').textContent = `${accuracy}%`;
+
+            document.getElementById('gauge-entropy').style.strokeDashoffset = circumference - (entropy / 100) * circumference;
+            document.getElementById('val-entropy').textContent = `${entropy}%`;
+
+            document.getElementById('gauge-resonance').style.strokeDashoffset = circumference - (resonance / 100) * circumference;
+            document.getElementById('val-resonance').textContent = `${resonance}%`;
+        }
+
+        function setSystemMode(mode) {
+            waveState = mode;
+            const statusText = document.getElementById('top-status-text');
+            const led = document.getElementById('top-led');
+            const waveLabel = document.getElementById('wave-mode-label');
+
+            if (mode === 'processing') {
+                statusText.textContent = 'TIZIM: KVANT SINTEZ...';
+                statusText.className = 'text-amber-400';
+                led.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 led-pulse';
+                waveLabel.textContent = 'SINTEZ IMPULSI';
+                updateGauges(99, 78, 96);
+            } else if (mode === 'voice') {
+                statusText.textContent = 'TIZIM: AUDIO QABUL';
+                statusText.className = 'text-emerald-300';
+                waveLabel.textContent = 'OVOZ MODULYATSIYASI';
+                updateGauges(95, 52, 91);
+            } else {
+                statusText.textContent = 'TIZIM: ONLAYN';
+                statusText.className = 'text-emerald-400';
+                led.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 led-pulse';
+                waveLabel.textContent = 'KUTISH REJIMI';
+                updateGauges(94, 34, 82);
+            }
+        }
+
+        function switchPersona(key) {
+            if (!PERSONAS[key]) return;
+            activePersona = key;
+            document.querySelectorAll('.persona-card').forEach(el => el.classList.remove('active'));
+            document.getElementById(`persona-${key}`).classList.add('active');
+            document.getElementById('active-persona-code').textContent = PERSONAS[key].code;
+            document.getElementById('top-freq').textContent = PERSONAS[key].freq;
+            playRelayClick(860, 0.05, 0.04);
+            showToast(`Persona faollashtirildi: ${PERSONAS[key].name}`);
+        }
+
+        // System Memory Bank Functions
+        function renderMemoryBank() {
+            const container = document.getElementById('memory-bank-list');
+            document.getElementById('memory-count').textContent = `${memoryBank.length} saqlangan`;
+
+            if (memoryBank.length === 0) {
+                container.innerHTML = `<div class="text-slate-500 font-mono-tech text-[11px] py-4 text-center">Saqlangan yozuvlar yo'q. Xabar yonidagi ★ tugmasini bosing.</div>`;
+                return;
+            }
+
+            container.innerHTML = memoryBank.map((item, idx) => `
+                <div class="p-2 rounded-lg bg-black/60 border border-amber-500/20 hover:border-emerald-400/50 flex items-center justify-between gap-2 group transition">
+                    <button onclick="recallMemory(${idx})" class="text-left truncate font-mono-tech text-[11px] text-slate-300 group-hover:text-emerald-300 flex-1">
+                        ★ ${escapeHtml(item)}
+                    </button>
+                    <button onclick="deleteMemory(${idx})" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function saveToMemoryBank(text) {
+            const clean = text.trim();
+            if (!clean) return;
+            if (!memoryBank.includes(clean)) {
+                memoryBank.unshift(clean);
+                memoryBank = memoryBank.slice(0, 20);
+                localStorage.setItem('chrono_mind_memory_bank', JSON.stringify(memoryBank));
+                renderMemoryBank();
+                playQuantumChime();
+                showToast('Xotira bankiga saqlandi!');
+            } else {
+                showToast('Ushbu yozuv allaqachon xotirada mavjud');
+            }
+        }
+
+        function recallMemory(idx) {
+            const item = memoryBank[idx];
+            if (!item) return;
+            const input = document.getElementById('terminal-input');
+            input.value = item;
+            input.focus();
+            playRelayClick(700, 0.04);
+        }
+
+        function deleteMemory(idx) {
+            memoryBank.splice(idx, 1);
+            localStorage.setItem('chrono_mind_memory_bank', JSON.stringify(memoryBank));
+            renderMemoryBank();
+            playRelayClick(420, 0.04);
+        }
+
+        // Live Clock
+        setInterval(() => {
+            document.getElementById('chrono-clock').textContent = new Date().toTimeString().split(' ')[0];
+        }, 1000);
+
+
+        /* ==========================================================================
+           4. AUTONOMOUS UZBEK AI ENGINE + OPTIONAL GEMINI CLOUD API
+           ========================================================================== */
+        function solveMathExpression(raw) {
+            const expr = raw.replace(/\/hisob/gi, '').replace(/[^0-9+\-*/().%\s^]/g, '').replace(/\^/g, '**').trim();
+            if (!expr || !/[0-9]/.test(expr) || !/[+\-*/%]/.test(expr)) return null;
+            try {
+                const res = Function(`"use strict"; return (${expr})`)();
+                if (typeof res === 'number' && isFinite(res)) {
+                    return { expr: expr.replace(/\*\*/g, '^'), value: Number(res.toFixed(6)) };
+                }
+            } catch (e) {
+                return null;
+            }
+            return null;
+        }
+
+        function buildAutonomousResponse(rawInput) {
+            const lower = rawInput.toLowerCase().trim();
+
+            // 1. /hisob or Math Expression
+            const math = solveMathExpression(rawInput);
+            if (math) {
+                return `**KVANT HISOBLASH MODULI NATIJASI:**\n\n` +
+                       `• **Kirish ifodasi:** \`${math.expr}\`\n` +
+                       `• **Aniq natija:** **${math.value}**\n\n` +
+                       `Hisob-kitob 99.99% kvant aniqlik bilan yakunlandi.`;
+            }
+
+            // 2. /kod or Code Generation
+            if (lower.startsWith('/kod') || lower.includes('kod') || lower.includes('html') || lower.includes('python') || lower.includes('radar')) {
+                if (lower.includes('python')) {
+                    return `Mana **CHRONO-MIND** arxitektori yaratgan Python kvant shifrlash skripti:\n\n` +
+                           "```python\n" +
+                           "import hashlib, secrets\n\n" +
+                           "def kvant_kalit_yarat(matn: str):\n" +
+                           "    tuz = secrets.token_hex(8)\n" +
+                           "    xesh = hashlib.sha256((matn + tuz).encode()).hexdigest()\n" +
+                           "    return {'tuz': tuz, 'kvant_xesh': xesh[:32]}\n\n" +
+                           "print(kvant_kalit_yarat('CHRONO-MIND-UZ'))\n" +
+                           "```";
+                }
+                return `Mana **CHRONO-MIND** laboratoriyasining jonli **Kiber-Radar** vizualizatsiyasi. Yuqori o'ng burchakdagi **▶ Ishga tushirish** tugmasini bosib darhol sinab ko'ring:\n\n` +
+                       "```html\n" +
+                       "<!DOCTYPE html>\n<html>\n<body style='margin:0;background:#07080A;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden'>\n" +
+                       "<canvas id='r' width='360' height='360'></canvas>\n<script>\n" +
+                       "const c=document.getElementById('r'),x=c.getContext('2d');let a=0;\n" +
+                       "function draw(){x.fillStyle='rgba(7,8,10,0.12)';x.fillRect(0,0,360,360);\n" +
+                       "x.strokeStyle='#00FF66';x.lineWidth=1.5;\n" +
+                       "[50,100,150].forEach(r=>{x.beginPath();x.arc(180,180,r,0,7);x.stroke();});\n" +
+                       "x.beginPath();x.moveTo(180,180);x.lineTo(180+Math.cos(a)*150,180+Math.sin(a)*150);\n" +
+                       "x.strokeStyle='#FFB000';x.lineWidth=3;x.stroke();\n" +
+                       "a+=0.04;requestAnimationFrame(draw);}draw();\n" +
+                       "<\/script>\n</body>\n</html>\n" +
+                       "```";
+            }
+
+            // 3. /goya or Creative Ideas
+            if (lower.startsWith('/goya') || lower.includes("g'oya") || lower.includes('goya') || lower.includes('loyiha')) {
+                return `**INNOVATSION G'OYALAR GENERATSIYASI:**\n\n` +
+                       `1. **Solar-Grid Toshkent:** Ko'p qavatli uylar tomidagi quyosh panellarini sun'iy intellekt orqali yagona aqlli tarmoqqa birlashtiruvchi energiya birjasi.\n` +
+                       `2. **Agro-Skaner AI:** Fermerlar uchun smartfon kamerasi orqali o'simlik bargidagi kasalliklarni 2 soniyada aniqlab, o'zbek tilida davolash tavsiyasi beruvchi ilova.\n` +
+                       `3. **Xrono-Muzey AR:** Samarqand va Buxoro tarixiy obidalarini kengaytirilgan reallik (AR) orqali asl qiyofasida jonlantiruvchi gid-platforma.`;
+            }
+
+            // 4. Greetings & Identity
+            if (/^(salom|assalomu|qalaysan|hi|hello)/i.test(lower)) {
+                return `Assalomu alaykum! **CHRONO-MIND v9.4** kvanto-biometrik terminali aloqada.\n\n` +
+                       `Hozirgi faol modul: **${PERSONAS[activePersona].name}** (${PERSONAS[activePersona].freq}).\n` +
+                       `Tezkor buyruqlardan foydalanishingiz mumkin: \`/kod\`, \`/tahlil\`, \`/goya\`, \`/hisob\`.`;
+            }
+
+            // 5. /tahlil or Persona-Driven Deep Analysis
+            const topic = rawInput.replace(/^\/(tahlil|kod|goya|hisob)\s*/i, '').trim() || rawInput;
+            if (activePersona === 'physicist') {
+                return `**KVANT FIZIK TAHLILI — "${topic}":**\n\n` +
+                       `• **Fundamental tamoyil:** Ushbu tizimda energiya va axborot almashinuvi dinamik muvozanat qonunlariga bo'ysunadi.\n` +
+                       `• **Kvant nazariyasi nuqtayi nazari:** Kuzatuvchi ta'siri va ehtimollik to'lqinlari natijani bir nechta parallel ssenariylarga ajratadi.\n` +
+                       `• **Xulosa:** Eng barqaror yechim — tizim entropiyasini kamaytirish va aniq o'lchanadigan parametrlarga tayanishdir.`;
+            } else if (activePersona === 'timetraveler') {
+                return `**XRONO-ARXIV HISOBOTI — "${topic}":**\n\n` +
+                       `• **O'tmish sabog'i:** Tarix shuni ko'rsatadiki, har bir katta texnologik sakrash avvaliga imkonsizdek tuyulgan g'oyadan boshlangan.\n` +
+                       `• **Kelajak prognozi (2075-yil):** "${topic}" yo'nalishi kelgusi 50 yil ichida insoniyat sivilizatsiyasining ajralmas poydevoriga aylanadi.`;
+            } else {
+                return `**STRATEGIK YO'L XARITASI — "${topic}":**\n\n` +
+                       `1. **Diagnostika:** Mavjud resurslar va cheklovlarni aniq raqamlarda baholash.\n` +
+                       `2. **Optimizatsiya:** Eng yuqori natija beradigan 20% asosiy harakatlarga fokus qaratish (Pareto qoidasi).\n` +
+                       `3. **Ijro:** Qisqa sikllarda sinov o'tkazib, natijani doimiy ravishda yaxshilab borish.`;
+            }
+        }
+
+        async function queryChronoAI(promptText) {
+            if (geminiApiKey && geminiApiKey.startsWith('AIza')) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{
+                                    text: `${PERSONAS[activePersona].prompt}\n\nFoydalanuvchi buyrug'i: ${promptText}`
+                                }]
+                            }]
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (text) return text;
+                    }
+                } catch (e) {
+                    console.warn('Cloud fallback:', e);
+                }
+            }
+
+            await new Promise(r => setTimeout(r, 600));
+            return buildAutonomousResponse(promptText);
+        }
+
+
+        /* ==========================================================================
+           5. TERMINAL RENDERING, TYPEWRITER & VOICE CONTROLS
+           ========================================================================== */
+        const terminalFeed = document.getElementById('terminal-feed');
+        const terminalInput = document.getElementById('terminal-input');
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatTerminalOutput(text) {
+            const segments = text.split(/(```[\s\S]*?```)/g);
+            return segments.map(seg => {
+                if (seg.startsWith('```') && seg.endsWith('```')) {
+                    const lines = seg.slice(3, -3).split('\n');
+                    const lang = lines[0].trim() || 'kod';
+                    const code = (lines[0].trim() ? lines.slice(1) : lines).join('\n');
+                    const blockId = 'blk-' + Math.random().toString(36).substring(2, 8);
+                    const runnable = lang.toLowerCase().includes('html') || code.includes('<html') || code.includes('<canvas');
+
+                    return `
+                        <div class="code-slab">
+                            <div class="code-slab-bar">
+                                <span class="font-mono-tech uppercase text-amber-400 font-bold">${escapeHtml(lang)}</span>
+                                <div class="flex items-center gap-2">
+                                    ${runnable ? `<button onclick="launchCodeRunner('${blockId}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/40 font-mono-tech transition">▶ Ishga tushirish</button>` : ''}
+                                    <button onclick="copySlabCode('${blockId}', this)" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 font-mono-tech transition">Nusxa olish</button>
+                                </div>
+                            </div>
+                            <pre id="${blockId}">${escapeHtml(code)}</pre>
+                        </div>
+                    `;
+                }
+                return escapeHtml(seg)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-300 font-semibold">$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em class="text-emerald-300">$1</em>')
+                    .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-black border border-amber-500/30 text-emerald-300 font-mono-tech text-xs">$1</code>')
+                    .replace(/\n/g, '<br>');
+            }).join('');
+        }
+
+        window.copySlabCode = function(id, btn) {
+            const pre = document.getElementById(id);
+            if (!pre) return;
+            const ta = document.createElement('textarea');
+            ta.value = pre.innerText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            btn.textContent = 'Nusxalandi ✓';
+            playRelayClick(920, 0.05);
+            showToast('Kod buferga nusxalandi!');
+            setTimeout(() => { btn.textContent = 'Nusxa olish'; }, 1800);
+        };
+
+        window.launchCodeRunner = function(id) {
+            const pre = document.getElementById(id);
+            if (!pre) return;
+            playQuantumChime();
+            document.getElementById('sandbox-iframe').srcdoc = pre.innerText;
+            const modal = document.getElementById('code-runner-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        function closeCodeRunner() {
+            const modal = document.getElementById('code-runner-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('sandbox-iframe').srcdoc = '';
+        }
+
+        function appendTerminalEntry(role, text, streamTypewriter = false) {
+            const card = document.createElement('div');
+            card.className = 'terminal-entry rounded-xl p-3.5 sm:p-4 border ' + (
+                role === 'user'
+                    ? 'bg-amber-500/10 border-amber-400/40 ml-4 sm:ml-12'
+                    : 'bg-black/65 border-emerald-500/35 mr-2 sm:mr-8'
+            );
+
+            const timestamp = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            if (role === 'user') {
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5 font-mono-tech text-[11px]">
+                        <span class="text-amber-400 font-bold">OPERATOR // BUYRUQ</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="saveToMemoryBank(${JSON.stringify(text)})" title="Xotira bankiga saqlash" class="text-amber-300 hover:text-emerald-300 transition">★ Saqlash</button>
+                            <span class="text-slate-500">${timestamp}</span>
+                        </div>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-100 font-mono-tech leading-relaxed">${formatTerminalOutput(text)}</div>
+                `;
+                terminalFeed.appendChild(card);
+                terminalFeed.scrollTop = terminalFeed.scrollHeight;
+                return Promise.resolve();
+            }
+
+            const targetId = 'out-' + Date.now() + Math.random().toString(36).substring(2, 6);
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-emerald-500/20 font-mono-tech text-[11px]">
+                    <span class="text-emerald-400 font-bold">CHRONO-MIND // ${PERSONAS[activePersona].name.toUpperCase()}</span>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="speakOutLoud(${JSON.stringify(text)})" title="Ovozli o'qish" class="text-emerald-300 hover:text-amber-300 transition">🔊 O'qish</button>
+                        <button onclick="copyPlainResponse(${JSON.stringify(text)})" title="Javobni nusxalash" class="text-slate-400 hover:text-amber-300 transition">📋</button>
+                        <span class="text-slate-500">${timestamp}</span>
+                    </div>
+                </div>
+                <div id="${targetId}" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+            `;
+            terminalFeed.appendChild(card);
+            const target = document.getElementById(targetId);
+
+            if (!streamTypewriter) {
+                target.innerHTML = formatTerminalOutput(text);
+                terminalFeed.scrollTop = terminalFeed.scrollHeight;
+                return Promise.resolve();
+            }
+
+            return new Promise(resolve => {
+                let idx = 0;
+                const chunk = Math.max(3, Math.ceil(text.length / 75));
+                const timer = setInterval(() => {
+                    idx += chunk;
+                    if (idx >= text.length) {
+                        target.innerHTML = formatTerminalOutput(text);
+                        clearInterval(timer);
+                        terminalFeed.scrollTop = terminalFeed.scrollHeight;
+                        resolve();
+                    } else {
+                        target.innerHTML = formatTerminalOutput(text.slice(0, idx) + ' █');
+                        terminalFeed.scrollTop = terminalFeed.scrollHeight;
+                    }
+                }, 20);
+            });
+        }
+
+        window.copyPlainResponse = function(txt) {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            playRelayClick(880, 0.04);
+            showToast('Javob matni nusxalandi!');
+        };
+
+        async function submitTerminalInput() {
+            const text = terminalInput.value.trim();
+            if (!text || isProcessing) return;
+
+            isProcessing = true;
+            terminalInput.value = '';
+            terminalInput.style.height = 'auto';
+            playRelayClick(650, 0.05);
+
+            sessionLog.push({ role: 'user', text });
+            await appendTerminalEntry('user', text, false);
+
+            setSystemMode('processing');
+            const reply = await queryChronoAI(text);
+            sessionLog.push({ role: 'ai', persona: PERSONAS[activePersona].name, text: reply });
+
+            await appendTerminalEntry('ai', reply, true);
+            playQuantumChime();
+            setSystemMode('idle');
+            isProcessing = false;
+        }
+
+        function insertSlashCommand(cmd) {
+            terminalInput.value = cmd;
+            terminalInput.focus();
+            typingEnergy = 28;
+            playRelayClick(760, 0.04);
+        }
+
+        function runPreset(cmd) {
+            terminalInput.value = cmd;
+            submitTerminalInput();
+        }
+
+        // React oscilloscope & subtle mechanical key tick to user typing
+        terminalInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+            typingEnergy = Math.min(45, typingEnergy + 14);
+            playRelayClick(520 + Math.random() * 180, 0.02, 0.015);
+        });
+
+        terminalInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitTerminalInput();
+            }
+        });
+
+        // Voice Recognition (uz-UZ / ru-RU / en-US)
+        function startVoiceCapture() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                showToast("Brauzeringiz ovozli kiritishni qo'llab-quvvatlamaydi");
+                return;
+            }
+            const rec = new SR();
+            rec.lang = 'uz-UZ';
+            const btn = document.getElementById('mic-trigger');
+
+            rec.onstart = () => {
+                setSystemMode('voice');
+                btn.classList.add('border-amber-400', 'bg-amber-500/25');
+                playRelayClick(940, 0.06);
+                showToast('Mikrofon faol — gapiring...');
+            };
+            rec.onresult = (e) => {
+                terminalInput.value = e.results[0][0].transcript;
+            };
+            rec.onend = () => {
+                setSystemMode('idle');
+                btn.classList.remove('border-amber-400', 'bg-amber-500/25');
+                if (terminalInput.value.trim()) submitTerminalInput();
+            };
+            rec.onerror = () => {
+                setSystemMode('idle');
+                btn.classList.remove('border-amber-400', 'bg-amber-500/25');
+                showToast('Ovozni aniqlashda xatolik yuz berdi');
+            };
+            rec.start();
+        }
+
+        // Speech Synthesis
+        function speakOutLoud(raw) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Brauzer ovozli o'qishni qo'llab-quvvatlamaydi");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const clean = raw.replace(/```[\s\S]*?```/g, ' Kod bloki taqdim etildi. ').replace(/[*#`]/g, '');
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'uz-UZ';
+            utter.onstart = () => setSystemMode('voice');
+            utter.onend = () => setSystemMode('idle');
+            window.speechSynthesis.speak(utter);
+        }
+
+
+        /* ==========================================================================
+           6. EXPORT, CLEAR, API MODAL & TOASTS
+           ========================================================================== */
+        function exportTerminalLog() {
+            if (sessionLog.length === 0) return;
+            const content = sessionLog.map(item =>
+                `[${item.role === 'user' ? 'OPERATOR' : item.persona}]\n${item.text}`
+            ).join('\n\n========================================\n\n');
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CHRONO-MIND-Jurnal-${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playRelayClick(880, 0.05);
+            showToast('Terminal jurnali fayl sifatida yuklab olindi!');
+        }
+
+        function clearTerminal() {
+            terminalFeed.innerHTML = '';
+            sessionLog = [];
+            const intro = PERSONAS[activePersona].greeting;
+            sessionLog.push({ role: 'ai', persona: PERSONAS[activePersona].name, text: intro });
+            appendTerminalEntry('ai', intro, false);
+            playRelayClick(440, 0.05);
+            showToast('Terminal ekrani tozalandi');
+        }
+
+        function openApiModal() {
+            document.getElementById('gemini-key-input').value = geminiApiKey;
+            const m = document.getElementById('api-config-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            playRelayClick(750, 0.04);
+        }
+
+        function closeApiModal() {
+            const m = document.getElementById('api-config-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function refreshApiStatus() {
+            const tag = document.getElementById('engine-mode-tag');
+            const led = document.getElementById('api-led');
+            if (geminiApiKey && geminiApiKey.startsWith('AIza')) {
+                tag.textContent = 'GEMINI 2.5 BULUT';
+                tag.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                led.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            } else {
+                tag.textContent = 'AVTONOM YADRO';
+                tag.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                led.className = 'w-2 h-2 rounded-full bg-amber-400';
+            }
+        }
+
+        function saveGeminiKey() {
+            geminiApiKey = document.getElementById('gemini-key-input').value.trim();
+            localStorage.setItem('chrono_mind_api_key', geminiApiKey);
+            refreshApiStatus();
+            closeApiModal();
+            playQuantumChime();
+            showToast(geminiApiKey ? 'Gemini API muvaffaqiyatli ulandi!' : 'Avtonom yadro tanlandi');
+        }
+
+        function clearGeminiKey() {
+            geminiApiKey = '';
+            localStorage.removeItem('chrono_mind_api_key');
+            document.getElementById('gemini-key-input').value = '';
+            refreshApiStatus();
+            closeApiModal();
+            showToast("API kaliti o'chirildi");
+        }
+
+        function showToast(msg) {
+            const dock = document.getElementById('toast-dock');
+            const el = document.createElement('div');
+            el.className = 'chrono-panel px-4 py-2 rounded-lg text-xs font-mono-tech text-amber-200 shadow-xl terminal-entry';
+            el.textContent = `> ${msg}`;
+            dock.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshApiStatus();
+            renderMemoryBank();
+            const intro = PERSONAS[activePersona].greeting;
+            sessionLog.push({ role: 'ai', persona: PERSONAS[activePersona].name, text: intro });
+            appendTerminalEntry('ai', intro, false);
+        });
+    </script>
+</body>
+</html>
